@@ -80,6 +80,9 @@
     <!--动态空间页面-->
     <my-moment v-if="momentDialog"></my-moment>
 
+    <!--附近功能页面-->
+    <my-nearby v-if="nearbyDialog"></my-nearby>
+
   </div>
 </template>
 
@@ -93,6 +96,7 @@ import mySidebar from './components/sidebar/sidebar'
 import myPersonindex from './components/personindex/personindex'
 import mySearch from './components/search/search'
 import myMoment from './components/moment/moment'
+import myNearby from './components/discover/nearby'
 
 export default {
   name: 'app',
@@ -103,7 +107,8 @@ export default {
     mySidebar,
     myPersonindex,
     mySearch,
-    myMoment
+    myMoment,
+    myNearby
   },
   data() {
     return {
@@ -112,7 +117,7 @@ export default {
     }
   },
   computed: {
-    ...mapState(['dialog', 'personindex', 'search', 'albumDialog', 'favoritesDialog', 'momentDialog']),
+    ...mapState(['dialog', 'personindex', 'search', 'albumDialog', 'favoritesDialog', 'momentDialog', 'nearbyDialog']),
     ...mapGetters(['favoriteFriends']),
     album() {
       return this.$store.state.album

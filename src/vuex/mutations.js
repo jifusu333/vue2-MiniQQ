@@ -302,6 +302,10 @@ const mutations = {
     if (motto !== undefined) {
       state.userSettings.motto = motto
     }
+  },
+  // 显示附近功能
+  showNearby(state, val) {
+    state.nearbyDialog = val !== undefined ? val : !state.nearbyDialog
   }
 }
 

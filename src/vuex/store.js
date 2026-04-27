@@ -224,7 +224,9 @@ state = {
   // 空间动态列表
   moments: loadMoments(),
   // 用户设置（背景图片、座右铭）
-  userSettings: loadUserSettings()
+  userSettings: loadUserSettings(),
+  // 附近功能弹窗
+  nearbyDialog: false
 }
 
 // 导出一个新生成的Store对象

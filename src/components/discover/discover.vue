@@ -15,7 +15,8 @@
                 icon="location_on"
                 title="附近"
                 iconClass="ii-2"
-                titleClass="t-1"/>
+                titleClass="t-1"
+                @click="openNearby"/>
         <mu-tab value="interest"
                 icon="terrain"
                 title="兴趣"
@@ -111,6 +112,10 @@ export default({
     openMoment() {
       this.$store.commit('showMoment', true)
       this.$store.commit('changTitle', { title: '动态' })
+    },
+    openNearby() {
+      this.$store.commit('showNearby', true)
+      this.$store.commit('changTitle', { title: '附近' })
     }
   }
 })
