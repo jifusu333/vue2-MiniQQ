@@ -47,7 +47,7 @@
             </mu-button>
             <mu-button flat icon="share" @click="shareMoment(moment)">转发</mu-button>
           </div>
-          <div v-if="moment.likes.length > 0" class="moment-likes">
+          <div v-if="moment.likes.length > 0" class="moment-likes" @click="toggleLike(moment._id)">
             <mu-icon value="favorite" :size="14" color="red" />
             <span class="likes-text">{{ getLikeNames(moment.likes) }}</span>
           </div>
