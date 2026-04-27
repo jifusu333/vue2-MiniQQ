@@ -17,7 +17,26 @@
       <div class="c">
         <mu-avatar :src="userData.avatar"
                    :size="96" />
-        <span class="name">{{userData.name}}</span>
+        <div class="name-container">
+          <span v-if="!showRemarkInput && activeId !== 0" class="name">{{userData.name}}</span>
+          <div v-else-if="activeId !== 0" class="remark-input-container">
+            <mu-text-field v-model="remark" hintText="输入备注名称" />
+            <mu-button color="primary" @click="saveRemark">保存</mu-button>
+            <mu-button @click="cancelRemark">取消</mu-button>
+          </div>
+          <span v-else-if="!showSelfEdit" class="name">{{userData.name}}</span>
+          <div v-else class="self-edit-container">
+            <mu-text-field v-model="selfName" hintText="输入用户名" />
+            <mu-button color="primary" @click="saveSelfInfo">保存</mu-button>
+            <mu-button @click="cancelSelfEdit">取消</mu-button>
+          </div>
+          <mu-icon-button v-if="activeId !== 0" icon="edit" class="edit-icon" @click="editRemark" />
+          <mu-icon-button v-else icon="edit" class="edit-icon" @click="editSelfInfo" />
+          <div v-if="showAvatarUpload" class="avatar-upload-container">
+            <input type="file" ref="avatarInput" accept="image/*" style="display: none" @change="handleAvatarUpload">
+            <mu-button @click="selectAvatar">选择头像</mu-button>
+          </div>
+        </div>
       </div>
       <mu-tabs :value="activeTab"
                @change="handleTabChange">
@@ -92,7 +111,12 @@ export default {
   name: 'personindex',
   data() {
     return {
-      activeTab: 'tab1'
+      activeTab: 'tab1',
+      showRemarkInput: false,
+      remark: '',
+      showSelfEdit: false,
+      selfName: '',
+      showAvatarUpload: false
     }
   },
   computed: {
@@ -122,6 +146,68 @@ export default {
         this.showDialog()
         this.showPersonindex()
       }
+    },
+    // 编辑备注
+    editRemark() {
+      this.remark = this.userData.name
+      this.showRemarkInput = true
+    },
+    // 保存备注
+    saveRemark() {
+      if (this.remark) {
+        // 调用mutation来更新好友的备注
+        this.$store.commit('updateFriendRemark', {
+          _id: this.activeId,
+          remark: this.remark
+        })
+        this.showRemarkInput = false
+      }
+    },
+    // 取消编辑备注
+    cancelRemark() {
+      this.showRemarkInput = false
+    },
+    // 编辑个人信息
+    editSelfInfo() {
+      this.selfName = this.userData.name
+      this.showSelfEdit = true
+      this.showAvatarUpload = true
+    },
+    // 保存个人信息
+    saveSelfInfo() {
+      if (this.selfName) {
+        // 调用mutation来更新个人信息
+        this.$store.commit('updateSelfInfo', {
+          name: this.selfName
+        })
+        this.showSelfEdit = false
+        this.showAvatarUpload = false
+      }
+    },
+    // 取消编辑个人信息
+    cancelSelfEdit() {
+      this.showSelfEdit = false
+      this.showAvatarUpload = false
+    },
+    // 选择头像
+    selectAvatar() {
+      this.$refs.avatarInput.click()
+    },
+    // 处理头像上传
+    handleAvatarUpload(e) {
+      const file = e.target.files[0]
+      if (file) {
+        // 读取图片文件并转换为base64
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const avatarData = e.target.result
+          // 调用mutation来更新头像
+          this.$store.commit('updateSelfInfo', {
+            avatar: avatarData
+          })
+        }
+        reader.readAsDataURL(file)
+      }
     }
   }
 }
@@ -148,11 +234,48 @@ export default {
       z-index: 1
       width: 100%
       text-align: center
-      .name
-        display: block
-        margin-top: 4px
-        font-size: 1.6em
-        color: #fff
+      .name-container
+        position: relative
+        display: inline-block
+        .name
+          display: block
+          margin-top: 4px
+          font-size: 1.6em
+          color: #fff
+        .edit-icon
+          position: absolute
+          top: 50%
+          right: -30px
+          transform: translateY(-50%)
+          color: #fff
+        .remark-input-container
+          margin-top: 10px
+          display: flex
+          flex-direction: column
+          align-items: center
+          gap: 10px
+          .mu-text-field
+            width: 200px
+            background: rgba(255,255,255,0.9)
+          .mu-button
+            margin: 0 5px
+        .self-edit-container
+          margin-top: 10px
+          display: flex
+          flex-direction: column
+          align-items: center
+          gap: 10px
+          .mu-text-field
+            width: 200px
+            background: rgba(255,255,255,0.9)
+          .mu-button
+            margin: 0 5px
+        .avatar-upload-container
+          margin-top: 10px
+          text-align: center
+          .mu-button
+            background: rgba(255,255,255,0.9)
+            color: #2e2c6b
     &:after
       position: absolute
       top: 0
