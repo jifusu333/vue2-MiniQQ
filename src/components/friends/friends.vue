@@ -3,7 +3,7 @@
   
     <div class="title-1">
       <mu-icon value="assignment_ind" />
-      <span class="text">Sync phone contacts!</span>
+      <span class="text">同步手机联系人</span>
       <mu-icon-button icon="chevron_right" />
     </div>
   
@@ -12,19 +12,19 @@
       <mu-tabs>
         <mu-tab value="tab1"
                 icon="person_add"
-                title="New Friend"
+                title="新朋友"
                 iconClass="i-1"
                 titleClass="t-1"
                 disabled/>
         <mu-tab value="tab2"
                 icon="people"
-                title="Groups"
+                title="群聊"
                 iconClass="i-2"
                 titleClass="t-1"
                 disabled/>
         <mu-tab value="tab3"
                 icon="person"
-                title="Official Accour"
+                title="公众号"
                 iconClass="i-3"
                 titleClass="t-1"
                 disabled/>
@@ -32,7 +32,7 @@
   
     </div>
     <div class="title-2">
-      <span style="color: rgba(0, 0, 0, .8)">My Device</span>
+      <span style="color: rgba(0, 0, 0, .8)">我的设备</span>
     </div>
     <div class="mac">
       <mu-list-item title="Mac"
@@ -54,7 +54,7 @@
       </mu-list-item>
     </div>
     <div class="title-3">
-      <span style="color: rgba(0, 0, 0, .8)">My Friends</span>
+      <span style="color: rgba(0, 0, 0, .8)">我的好友</span>
     </div>
   
     <mu-list>

@@ -6,7 +6,8 @@
         <mu-avatar :src="item._id===0?userData.self.avatar:userData.friend.avatar"
                    :slot="item._id===0?'rightAvatar':'leftAvatar'" />
         <span :slot="item._id===0?'after':'title'">
-                    <span class="content" style="color: rgba(0, 0, 0, .9)">{{item.message}}</span>
+                    <span v-if="!item.isImage" class="content" style="color: rgba(0, 0, 0, .9)">{{item.message}}</span>
+                    <img v-else class="content image" :src="item.message" alt="图片消息">
         </span>
       </mu-list-item>
     </div>
@@ -42,4 +43,9 @@ export default {
     display: inline-block
     padding: 1.5vh
     background: #fff
+  .image
+    max-width: 200px
+    max-height: 200px
+    padding: 0
+    background: none
 </style>

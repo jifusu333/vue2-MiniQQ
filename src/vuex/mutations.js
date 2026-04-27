@@ -73,6 +73,23 @@ const mutations = {
         arr.splice(index, 1)
       }
     })
+  },
+  // 更新好友备注
+  updateFriendRemark(state, { _id, remark }) {
+    state.data.friends.forEach(friend => {
+      if (friend._id === _id) {
+        friend.name = remark
+      }
+    })
+  },
+  // 更新个人信息
+  updateSelfInfo(state, { name, avatar }) {
+    if (name) {
+      state.data.self.name = name
+    }
+    if (avatar) {
+      state.data.self.avatar = avatar
+    }
   }
 }
 

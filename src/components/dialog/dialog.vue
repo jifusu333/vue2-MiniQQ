@@ -35,18 +35,27 @@
                        @blur="blur"
                        @keyup.enter.native="sendValue"
                         />
-  
+
         <mu-icon-button icon="send"
                         @click="sendValue"   />
       </div>
       <div class="bottom">
         <mu-icon-button icon="mic_none" />
-        <mu-icon-button icon="photo_size_select_actual" />
-        <mu-icon-button icon="tag_faces" />
+        <mu-icon-button icon="photo_size_select_actual" @click="selectImage" />
+        <mu-icon-button icon="tag_faces" @click="toggleEmoji" />
         <mu-icon-button icon="switch_video" />
         <mu-icon-button icon="cloud_queue" />
         <mu-icon-button icon="photo_camera" />
         <mu-icon-button icon="folder_open" />
+      </div>
+      <!-- 隐藏的文件输入 -->
+      <input type="file" ref="fileInput" accept="image/*" style="display: none" @change="handleImageSelect">
+      
+      <!-- 表情选择面板 -->
+      <div v-if="showEmoji" class="emoji-panel">
+        <div class="emoji-grid">
+          <span v-for="(emoji, index) in emojis" :key="index" class="emoji-item" @click="selectEmoji(emoji)">{{emoji}}</span>
+        </div>
       </div>
     </div>
   
@@ -64,7 +73,18 @@ export default {
   data() {
     return {
       value: '',
-      timer: {}
+      timer: {},
+      showEmoji: false,
+      emojis: [
+        '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣',
+        '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰',
+        '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜',
+        '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏',
+        '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣',
+        '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠',
+        '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨',
+        '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥'
+      ]
     }
   },
   computed: {
@@ -118,6 +138,37 @@ export default {
     blur() {
       // 输入框失去焦点时清除定时器
       clearInterval(this.timer.T)
+    },
+    // 选择图片
+    selectImage() {
+      this.$refs.fileInput.click()
+    },
+    // 处理图片选择
+    handleImageSelect(e) {
+      const file = e.target.files[0]
+      if (file) {
+        // 读取图片文件并转换为base64
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const imageData = e.target.result
+          // 发送图片消息
+          this.$store.dispatch('sendValue', {
+            _id: this.userData.friend._id,
+            message: imageData,
+            isImage: true,
+            that: this
+          })
+        }
+        reader.readAsDataURL(file)
+      }
+    },
+    // 切换表情面板
+    toggleEmoji() {
+      this.showEmoji = !this.showEmoji
+    },
+    // 选择表情
+    selectEmoji(emoji) {
+      this.value += emoji
     }
   }
 }
@@ -151,7 +202,7 @@ export default {
     bottom: 0
     left: 0
     width: 100%
-    height: 90px
+    min-height: 90px
     text-align: center
     background: color-w
     .top
@@ -164,5 +215,26 @@ export default {
         vertical-align: top
     .bottom
       margin-top: -14px
-      color:rgba(0,0,0,.3)    
+      color:rgba(0,0,0,.3)  
+  .emoji-panel
+    position: fixed
+    bottom: 90px
+    left: 0
+    width: 100%
+    background: color-w
+    padding: 10px
+    border-top: 1px solid rgba(0,0,0,.1)
+  .emoji-grid
+    display: grid
+    grid-template-columns: repeat(8, 1fr)
+    gap: 10px
+  .emoji-item
+    font-size: 24px
+    text-align: center
+    cursor: pointer
+    padding: 5px
+    &:hover
+      background: rgba(0,0,0,.1)
+      border-radius: 4px
+
 </style>
