@@ -316,6 +316,7 @@ export default {
     height: 8vh
     line-height: 8vh
     text-align:center
+    padding-left: 4vw
     .mu-icon
       position: absolute;
       top:50%;
@@ -336,6 +337,7 @@ export default {
     height: 12vh
     overflow:hidden
     background: color-w
+    padding-left: 4vw
     .mu-tabs
       background:color-w
       color:color-b
@@ -353,7 +355,7 @@ export default {
     line-height: 5vh
   .new-friend-panel
     background: color-w
-    padding: 10px
+    padding: 10px 10px 10px 4vw
     .add-friend-form
       display: flex
       flex-direction: column
@@ -379,7 +381,7 @@ export default {
             color: rgba(0,0,0,0.54)
   .group-chat-panel
     background: color-w
-    padding: 10px
+    padding: 10px 10px 10px 4vw
     .create-group
       display: flex
       gap: 10px
@@ -405,6 +407,7 @@ export default {
             color: rgba(0,0,0,0.54)
   .friend-group
     background: color-w
+    padding-left: 4vw
   .group-member-list
     background: rgba(0,0,0,0.02)
   .group-manage-form
