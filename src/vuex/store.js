@@ -20,7 +20,7 @@ let state = {
   // 搜索框
   search: false,
   // 导航栏标题
-  headerTitle: 'Message',
+  headerTitle: '消息',
   // 初始化基础数据
   data: { self: {}, friends: [] },
   // ajax请求数据是否结束
