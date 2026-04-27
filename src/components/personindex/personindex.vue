@@ -132,7 +132,7 @@ export default {
       }
     },
     isFavorite() {
-      return this.activeId !== 0 && this.isFavorite(this.activeId)
+      return this.activeId !== 0 && this.$store.getters.isFavorite(this.activeId)
     }
   },
   methods: {
