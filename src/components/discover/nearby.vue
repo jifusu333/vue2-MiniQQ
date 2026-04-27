@@ -8,7 +8,7 @@
       <div class="map-placeholder">
         <div class="user-marker" v-for="user in usersWithLocation" :key="user._id"
              :style="{left: getMarkerX(user), top: getMarkerY(user)}"
-             @click="showUserProfile(user)">
+             @click="handleUserClick(user)">
           <mu-avatar :src="user.avatar" :size="40" />
           <div class="user-name" v-if="user._id === 0">我</div>
           <div class="user-name" v-else>{{user.name}}</div>
@@ -24,7 +24,7 @@
     <div class="nearby-people" v-if="showNearbyPeople">
       <mu-list>
         <mu-list-item v-for="user in nearbyPeople" :key="user._id"
-                      @click="showUserProfile(user)">
+                      @click="handleUserClick(user)">
           <mu-avatar :src="user.avatar" slot="leftAvatar" />
           <span>{{user.name}}</span>
           <div class="distance" slot="right">
@@ -61,31 +61,55 @@
             <mu-icon value="person_add" />
             添加好友
           </mu-button>
-          <mu-button v-if="isFriend(selectedUser._id)" color="primary" @click="startChat">
-            <mu-icon value="chat_bubble" />
-            发送消息
-          </mu-button>
-          <mu-button v-if="!isFriend(selectedUser._id)" color="secondary" @click="sendMessageToStranger">
-            <mu-icon value="message" />
-            临时消息
-          </mu-button>
         </div>
       </div>
     </mu-dialog>
 
-    <mu-dialog :open="showStrangerMessageDialog" title="发送临时消息" @close="showStrangerMessageDialog = false">
-      <div class="stranger-message-form">
-        <p class="message-warning">注意：未添加好友只能发送一条消息</p>
-        <mu-text-field v-model="strangerMessage" hintText="输入消息内容" multiLine :rows="3" />
-        <div class="message-actions">
-          <mu-button flat @click="showStrangerMessageDialog = false">取消</mu-button>
-          <mu-button color="primary" @click="sendStrangerMessage" :disabled="!strangerMessage.trim() || hasSentMessageToStranger">
-            发送
+    <div class="message-panel" :class="{ 'show': showMessagePanel }" v-if="selectedUser">
+      <div class="message-panel-header">
+        <mu-avatar :src="selectedUser.avatar" :size="40" />
+        <div class="message-panel-user-info">
+          <span class="message-panel-user-name">{{selectedUser.name}}</span>
+          <span class="message-panel-distance">{{getDistance(selectedUser)}} km</span>
+        </div>
+        <mu-icon-button icon="close" @click="closeMessagePanel" />
+      </div>
+      <div class="message-panel-content">
+        <div v-if="isFriend(selectedUser._id)" class="friend-message-hint">
+          <p>您和{{selectedUser.name}}已经是好友了</p>
+          <mu-button color="primary" @click="startChat">
+            <mu-icon value="chat_bubble" />
+            开始聊天
           </mu-button>
         </div>
-        <p v-if="hasSentMessageToStranger" class="already-sent">您已向该用户发送过一条消息，不能再发送了</p>
+        <div v-else class="stranger-message-area">
+          <p class="message-warning" v-if="!hasSentMessageToStranger">
+            注意：未添加好友只能发送一条消息
+          </p>
+          <p class="already-sent" v-else>
+            您已向该用户发送过一条消息，不能再发送了
+          </p>
+          <mu-text-field 
+            v-model="strangerMessage" 
+            hintText="输入消息内容" 
+            multiLine 
+            :rows="3"
+            :disabled="hasSentMessageToStranger"
+          />
+        </div>
       </div>
-    </mu-dialog>
+      <div class="message-panel-actions" v-if="!isFriend(selectedUser._id)">
+        <mu-button flat @click="closeMessagePanel">取消</mu-button>
+        <mu-button 
+          color="primary" 
+          @click="sendStrangerMessage" 
+          :disabled="!strangerMessage.trim() || hasSentMessageToStranger"
+        >
+          发送
+        </mu-button>
+      </div>
+    </div>
+    <div class="message-panel-overlay" :class="{ 'show': showMessagePanel }" @click="closeMessagePanel"></div>
   </div>
 </template>
 
@@ -98,7 +122,7 @@ export default {
     return {
       showNearbyPeople: false,
       showProfileDialog: false,
-      showStrangerMessageDialog: false,
+      showMessagePanel: false,
       selectedUser: null,
       strangerMessage: '',
       myLocation: {
@@ -230,10 +254,20 @@ export default {
     isFriend(userId) {
       return this.data.friends.some(f => f._id === userId) || userId === 0
     },
+    handleUserClick(user) {
+      if (user._id === 0) return
+      this.selectedUser = user
+      this.strangerMessage = ''
+      this.showMessagePanel = true
+    },
     showUserProfile(user) {
       if (user._id === 0) return
       this.selectedUser = user
       this.showProfileDialog = true
+    },
+    closeMessagePanel() {
+      this.showMessagePanel = false
+      this.strangerMessage = ''
     },
     addAsFriend() {
       if (!this.selectedUser) return
@@ -253,13 +287,8 @@ export default {
       if (!this.selectedUser) return
       this.$store.commit('getActiveId', { activeId: this.selectedUser._id })
       this.$store.commit('showDialog')
-      this.showProfileDialog = false
+      this.closeMessagePanel()
       this.closeNearby()
-    },
-    sendMessageToStranger() {
-      if (!this.selectedUser) return
-      this.strangerMessage = ''
-      this.showStrangerMessageDialog = true
     },
     sendStrangerMessage() {
       if (!this.selectedUser || !this.strangerMessage.trim()) return
@@ -278,9 +307,7 @@ export default {
       localStorage.setItem('strangerMessages', JSON.stringify(strangerMessages))
 
       alert('消息已发送')
-      this.strangerMessage = ''
-      this.showStrangerMessageDialog = false
-      this.showProfileDialog = false
+      this.closeMessagePanel()
     }
   }
 }
@@ -394,4 +421,85 @@ export default {
       color: #f44336
       font-size: 12px
       margin-top: 8px
+
+  .message-panel-overlay
+    position: fixed
+    top: 0
+    left: 0
+    width: 100%
+    height: 100%
+    background: rgba(0,0,0,0.5)
+    z-index: 299
+    opacity: 0
+    visibility: hidden
+    transition: opacity 0.3s, visibility 0.3s
+    
+    &.show
+      opacity: 1
+      visibility: visible
+
+  .message-panel
+    position: fixed
+    bottom: 0
+    left: 0
+    width: 100%
+    background: #fff
+    border-radius: 16px 16px 0 0
+    z-index: 300
+    transform: translateY(100%)
+    transition: transform 0.3s ease-out
+    
+    &.show
+      transform: translateY(0)
+
+    .message-panel-header
+      display: flex
+      align-items: center
+      padding: 16px
+      border-bottom: 1px solid #eee
+
+      .message-panel-user-info
+        flex: 1
+        margin-left: 12px
+        display: flex
+        flex-direction: column
+
+        .message-panel-user-name
+          font-size: 16px
+          font-weight: 500
+          color: #333
+
+        .message-panel-distance
+          font-size: 12px
+          color: #999
+          margin-top: 2px
+
+    .message-panel-content
+      padding: 16px
+
+      .friend-message-hint
+        text-align: center
+        padding: 20px
+
+        p
+          color: #666
+          margin-bottom: 16px
+
+      .stranger-message-area
+        .message-warning
+          color: #f44336
+          font-size: 14px
+          margin-bottom: 12px
+
+        .already-sent
+          color: #f44336
+          font-size: 14px
+          margin-bottom: 12px
+
+    .message-panel-actions
+      display: flex
+      justify-content: flex-end
+      gap: 12px
+      padding: 16px
+      border-top: 1px solid #eee
 </style>
