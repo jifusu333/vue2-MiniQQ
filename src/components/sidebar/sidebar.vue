@@ -17,28 +17,28 @@
   
     </div>
   
-    <mu-list-item title="albums">
+    <mu-list-item title="相册">
       <mu-icon slot="left"
                value="inbox"
                color="#2e2c6b" />
     </mu-list-item>
-    <mu-list-item title="Favorites">
+    <mu-list-item title="收藏">
       <mu-icon slot="left"
                value="grade"
                color="#2e2c6b" />
     </mu-list-item>
-    <mu-list-item title="Wallet">
+    <mu-list-item title="钱包">
       <mu-icon slot="left"
                value="send"
                color="#2e2c6b" />
     </mu-list-item>
-    <mu-list-item title="Files">
+    <mu-list-item title="文件">
       <mu-icon slot="left"
                value="drafts"
                color="#2e2c6b" />
     </mu-list-item>
-  
-    <mu-list-item title="close"
+
+    <mu-list-item title="关闭"
                   @click.native="showSidebar">
       <mu-icon slot="left"
                value="close"

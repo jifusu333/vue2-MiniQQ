@@ -37,7 +37,13 @@ const mutations = {
   },
   // 标题
   changTitle: (state, { title }) => {
-    state.headerTitle = title
+    // 将英文路由值转换为中文标题
+    const titleMap = {
+      'message': '消息',
+      'friends': '好友',
+      'discover': '发现'
+    }
+    state.headerTitle = titleMap[title] || title
   },
   // 获取当前获得关注的朋友的_id
   getActiveId: (state, { activeId }) => {
