@@ -13,8 +13,10 @@
                     :disableRipple="true"
                     class="list-item">
         <!--头像-->
-        <mu-avatar :src="item.friend.avatar"
-                   slot="leftAvatar" />
+        <div class="avatar-container" slot="leftAvatar">
+          <mu-avatar :src="item.friend.avatar" />
+          <div v-if="getUnreadCount(item) > 0" class="unread-badge">{{getUnreadCount(item)}}</div>
+        </div>
         <!--预览信息-->
         <span slot="describe">
                         <span style="color: rgba(0, 0, 0, .5)">{{item.list[item.list.length-1].message}}</span>
@@ -24,9 +26,6 @@
              slot="right">
           <!--获取到当前聊天队列，最后一条内容的time-->
           <span class="time">{{item.list[item.list.length-1].time}}</span>
-          <!--数据条数-->
-          <!--数据需求是为字符串-->
-          <mu-badge :content="`${item.list.length-1}`" />
         </div>
       </mu-list-item>
       <!--分割线-->
@@ -59,10 +58,20 @@ export default {
     getActiveId_x(id) {
       this.getActiveId({ activeId: id })
       this.showDialog()
+      // 点击消息时标记为已读
+      this.markAsRead(id)
     },
     // 删除信息
     removeM(_id) {
       this.removeMessage({ _id })
+    },
+    // 计算未读消息数量
+    getUnreadCount(item) {
+      return item.list.filter(msg => msg._id === 0 && !msg.read).length
+    },
+    // 标记消息为已读
+    markAsRead(id) {
+      this.$store.commit('markAsRead', { _id: id })
     }
   },
   created() {
@@ -149,4 +158,20 @@ export default {
       top: 0
       left: -10px
       border-radius: 5px
+.avatar-container
+  position: relative
+  display: inline-block
+.unread-badge
+  position: absolute
+  top: -5px
+  right: -5px
+  background-color: #ff1744
+  color: white
+  border-radius: 50%
+  width: 18px
+  height: 18px
+  font-size: 12px
+  text-align: center
+  line-height: 18px
+  min-width: 18px
 </style>

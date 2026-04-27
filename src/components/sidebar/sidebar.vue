@@ -2,9 +2,9 @@
   <mu-drawer :open="sidebar.open"
              :docked="sidebar.docked"
              @close="showSidebar()">
-  
+
     <div class="content">
-  
+
       <div class="top">
         <mu-avatar :src="self.avatar"
                    :size="96"
@@ -14,31 +14,31 @@
       <div class="bottom">
         <span>{{self.explain}}</span>
       </div>
-  
+
     </div>
-  
-    <mu-list-item title="albums">
+
+    <mu-list-item title="相册" @click="showAlbum">
       <mu-icon slot="left"
                value="inbox"
                color="#2e2c6b" />
     </mu-list-item>
-    <mu-list-item title="Favorites">
+    <mu-list-item title="收藏" @click="showFavorites">
       <mu-icon slot="left"
                value="grade"
                color="#2e2c6b" />
     </mu-list-item>
-    <mu-list-item title="Wallet">
+    <mu-list-item title="钱包">
       <mu-icon slot="left"
                value="send"
                color="#2e2c6b" />
     </mu-list-item>
-    <mu-list-item title="Files">
+    <mu-list-item title="文件">
       <mu-icon slot="left"
                value="drafts"
                color="#2e2c6b" />
     </mu-list-item>
-  
-    <mu-list-item title="close"
+
+    <mu-list-item title="关闭"
                   @click.native="showSidebar">
       <mu-icon slot="left"
                value="close"
@@ -51,20 +51,34 @@
 import { mapState, mapMutations } from 'vuex'
 export default {
   name: 'sidebar',
+  data() {
+    return {
+      showAlbumDialog: false,
+      showFavoritesDialog: false
+    }
+  },
   computed: mapState({
     sidebar: 'sidebar',
-    self: state => state.data.self
+    self: state => state.data.self,
+    album: 'album',
+    favorites: 'favorites'
   }),
   methods: {
     ...mapMutations(['showSidebar', 'showPersonindex']),
     showPersonindex_x() {
       this.showSidebar()
       this.showPersonindex()
+    },
+    showAlbum() {
+      this.$store.commit('showAlbum', true)
+    },
+    showFavorites() {
+      this.$store.commit('showFavorites', true)
     }
   }
 }
-
 </script>
+
 <style lang="stylus" scoped>
 @import '../../common/stylus/mixin.styl'
 .mu-drawer
@@ -85,5 +99,4 @@ export default {
     .bottom
       padding: 20px
       padding-left: 40px
-  
 </style>
