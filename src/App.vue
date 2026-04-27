@@ -77,6 +77,9 @@
       <img :src="previewImage" v-if="previewDialog" class="preview-image"/>
     </mu-dialog>
 
+    <!--动态空间页面-->
+    <my-moment v-if="momentDialog"></my-moment>
+
   </div>
 </template>
 
@@ -89,6 +92,7 @@ import myDialog from './components/dialog/dialog'
 import mySidebar from './components/sidebar/sidebar'
 import myPersonindex from './components/personindex/personindex'
 import mySearch from './components/search/search'
+import myMoment from './components/moment/moment'
 
 export default {
   name: 'app',
@@ -98,7 +102,8 @@ export default {
     myDialog,
     mySidebar,
     myPersonindex,
-    mySearch
+    mySearch,
+    myMoment
   },
   data() {
     return {
@@ -107,7 +112,7 @@ export default {
     }
   },
   computed: {
-    ...mapState(['dialog', 'personindex', 'search', 'albumDialog', 'favoritesDialog']),
+    ...mapState(['dialog', 'personindex', 'search', 'albumDialog', 'favoritesDialog', 'momentDialog']),
     ...mapGetters(['favoriteFriends']),
     album() {
       return this.$store.state.album

@@ -4,26 +4,23 @@
     <div class="gap"></div>
   
     <div class="tab">
-      <!--观赏性-->
-      <mu-tabs>
-        <mu-tab value="tab1"
+      <mu-tabs :value="activeTab" @change="handleTabChange">
+        <mu-tab value="moment"
                 icon="star"
                 title="动态"
                 iconClass="ii-1"
                 titleClass="t-1"
-                disabled/>
-        <mu-tab value="tab2"
+                @click="openMoment"/>
+        <mu-tab value="nearby"
                 icon="location_on"
                 title="附近"
                 iconClass="ii-2"
-                titleClass="t-1"
-                disabled/>
-        <mu-tab value="tab3"
+                titleClass="t-1"/>
+        <mu-tab value="interest"
                 icon="terrain"
                 title="兴趣"
                 iconClass="ii-3"
-                titleClass="t-1"
-                disabled/>
+                titleClass="t-1"/>
       </mu-tabs>
     </div>
   
@@ -98,8 +95,24 @@
   </div>
 </template>
 <script>
+import { mapMutations } from 'vuex'
 export default({
-  name: 'discover'
+  name: 'discover',
+  data() {
+    return {
+      activeTab: 'moment'
+    }
+  },
+  methods: {
+    ...mapMutations(['showMoment']),
+    handleTabChange(val) {
+      this.activeTab = val
+    },
+    openMoment() {
+      this.$store.commit('showMoment', true)
+      this.$store.commit('changTitle', { title: '动态' })
+    }
+  }
 })
 </script>
 <style lang="stylus"  scoped>

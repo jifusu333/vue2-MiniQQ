@@ -215,6 +215,93 @@ const mutations = {
   // 显示收藏
   showFavorites(state, val) {
     state.favoritesDialog = val !== undefined ? val : !state.favoritesDialog
+  },
+  // 显示空间动态页面
+  showMoment(state, val) {
+    state.momentDialog = val !== undefined ? val : !state.momentDialog
+  },
+  // 显示发布空间动态弹窗
+  showPublishMoment(state, val) {
+    state.publishMomentDialog = val !== undefined ? val : !state.publishMomentDialog
+  },
+  // 显示转发空间动态弹窗
+  showShareMoment(state, val) {
+    state.shareMomentDialog = val !== undefined ? val : !state.shareMomentDialog
+  },
+  // 显示空间设置弹窗
+  showSpaceSettings(state, val) {
+    state.spaceSettingsDialog = val !== undefined ? val : !state.spaceSettingsDialog
+  },
+  // 设置当前活跃的空间动态
+  setActiveMoment(state, moment) {
+    state.activeMoment = moment
+  },
+  // 添加新的空间动态
+  addMoment(state, { content, images }) {
+    const newMoment = {
+      _id: Date.now(),
+      userId: 0,
+      userName: state.data.self.name || '我',
+      userAvatar: state.data.self.avatar || '/static/images/avatar.jpg',
+      content,
+      images: images || [],
+      createTime: new Date().toLocaleString(),
+      likes: [],
+      comments: []
+    }
+    state.moments.unshift(newMoment)
+  },
+  // 删除空间动态
+  deleteMoment(state, { _id }) {
+    const index = state.moments.findIndex(m => m._id === _id)
+    if (index > -1) {
+      state.moments.splice(index, 1)
+    }
+  },
+  // 切换点赞状态
+  toggleLike(state, { momentId, userId }) {
+    const moment = state.moments.find(m => m._id === momentId)
+    if (moment) {
+      const likeIndex = moment.likes.indexOf(userId)
+      if (likeIndex > -1) {
+        moment.likes.splice(likeIndex, 1)
+      } else {
+        moment.likes.push(userId)
+      }
+    }
+  },
+  // 添加评论
+  addComment(state, { momentId, content }) {
+    const moment = state.moments.find(m => m._id === momentId)
+    if (moment) {
+      const newComment = {
+        _id: Date.now(),
+        userId: 0,
+        userName: state.data.self.name || '我',
+        content,
+        createTime: new Date().toLocaleString()
+      }
+      moment.comments.push(newComment)
+    }
+  },
+  // 删除评论
+  deleteComment(state, { momentId, commentId }) {
+    const moment = state.moments.find(m => m._id === momentId)
+    if (moment) {
+      const commentIndex = moment.comments.findIndex(c => c._id === commentId)
+      if (commentIndex > -1) {
+        moment.comments.splice(commentIndex, 1)
+      }
+    }
+  },
+  // 更新用户设置（背景和座右铭）
+  updateUserSettings(state, { backgroundImage, motto }) {
+    if (backgroundImage !== undefined) {
+      state.userSettings.backgroundImage = backgroundImage
+    }
+    if (motto !== undefined) {
+      state.userSettings.motto = motto
+    }
   }
 }
 
