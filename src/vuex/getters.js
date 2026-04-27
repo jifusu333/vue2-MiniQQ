@@ -26,6 +26,26 @@ const getters = {
   // 检查好友是否被收藏
   isFavorite: (state) => (id) => {
     return state.favorites.includes(id)
+  },
+  // 获取收藏的好友列表
+  favoriteFriends: (state) => {
+    return state.data.friends.filter(f => state.favorites.includes(f._id))
+  },
+  // 获取分组好友列表
+  groupedFriends: (state) => {
+    const grouped = {}
+    state.friendGroups.forEach(group => {
+      grouped[group._id] = {
+        ...group,
+        friends: state.data.friends.filter(f => group.members.includes(f._id))
+      }
+    })
+    return grouped
+  },
+  // 获取未分组的好友
+  ungroupedFriends: (state) => {
+    const groupedMemberIds = state.friendGroups.flatMap(g => g.members)
+    return state.data.friends.filter(f => !groupedMemberIds.includes(f._id) && f._id !== 0)
   }
 }
 

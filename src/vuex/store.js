@@ -73,7 +73,46 @@ const loadFavorites = () => {
   return []
 }
 
-// 重新初始化state，添加收藏列表
+// 从本地存储加载相册
+const loadAlbum = () => {
+  try {
+    const savedAlbum = localStorage.getItem('album')
+    if (savedAlbum) {
+      return JSON.parse(savedAlbum)
+    }
+  } catch (e) {
+    console.error('Failed to load album from localStorage', e)
+  }
+  return []
+}
+
+// 从本地存储加载好友分组
+const loadFriendGroups = () => {
+  try {
+    const savedGroups = localStorage.getItem('friendGroups')
+    if (savedGroups) {
+      return JSON.parse(savedGroups)
+    }
+  } catch (e) {
+    console.error('Failed to load friend groups from localStorage', e)
+  }
+  return []
+}
+
+// 从本地存储加载群聊列表
+const loadGroupChats = () => {
+  try {
+    const savedGroups = localStorage.getItem('groupChats')
+    if (savedGroups) {
+      return JSON.parse(savedGroups)
+    }
+  } catch (e) {
+    console.error('Failed to load group chats from localStorage', e)
+  }
+  return []
+}
+
+// 重新初始化state，添加收藏列表、相册和好友分组
 state = {
   // 对话框
   dialog: false,
@@ -84,6 +123,10 @@ state = {
   },
   // 用户主页
   personindex: false,
+  // 相册弹窗
+  albumDialog: false,
+  // 收藏弹窗
+  favoritesDialog: false,
   // 搜索框
   search: false,
   // 导航栏标题
@@ -101,7 +144,13 @@ state = {
   // 消息队列副本，由于没有数据库，所以采用这样折中的方法
   messageListFB: loadMessageList(),
   // 收藏的好友列表
-  favorites: loadFavorites()
+  favorites: loadFavorites(),
+  // 相册列表
+  album: loadAlbum(),
+  // 好友分组列表
+  friendGroups: loadFriendGroups(),
+  // 群聊列表
+  groupChats: loadGroupChats()
 }
 
 // 导出一个新生成的Store对象
@@ -126,6 +175,34 @@ store.subscribe((mutation, state) => {
       localStorage.setItem('favorites', JSON.stringify(state.favorites))
     } catch (e) {
       console.error('Failed to save favorites to localStorage', e)
+    }
+  }
+  if (mutation.type === 'addToAlbum') {
+    try {
+      localStorage.setItem('album', JSON.stringify(state.album))
+    } catch (e) {
+      console.error('Failed to save album to localStorage', e)
+    }
+  }
+  if (mutation.type === 'addFriendGroup' || mutation.type === 'removeFriendGroup' || mutation.type === 'updateFriendGroup' || mutation.type === 'updateFriendGroupMembers') {
+    try {
+      localStorage.setItem('friendGroups', JSON.stringify(state.friendGroups))
+    } catch (e) {
+      console.error('Failed to save friend groups to localStorage', e)
+    }
+  }
+  if (mutation.type === 'createGroupChat' || mutation.type === 'addGroupChatMember' || mutation.type === 'removeGroupChat') {
+    try {
+      localStorage.setItem('groupChats', JSON.stringify(state.groupChats))
+    } catch (e) {
+      console.error('Failed to save group chats to localStorage', e)
+    }
+  }
+  if (mutation.type === 'addFriend') {
+    try {
+      localStorage.setItem('friends', JSON.stringify(state.data.friends))
+    } catch (e) {
+      console.error('Failed to save friends to localStorage', e)
     }
   }
 })

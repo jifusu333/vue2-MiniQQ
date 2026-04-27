@@ -174,6 +174,11 @@ export default {
             isImage: true,
             that: this
           })
+          // 保存图片到相册
+          this.$store.commit('addToAlbum', {
+            imageData,
+            time: new Date().toLocaleString()
+          })
         }
         reader.readAsDataURL(file)
       }

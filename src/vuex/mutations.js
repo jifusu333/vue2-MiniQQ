@@ -119,6 +119,102 @@ const mutations = {
       // 添加收藏
       state.favorites.push(_id)
     }
+  },
+  // 添加新好友
+  addFriend(state, friend) {
+    const newId = Math.max(...state.data.friends.map(f => f._id), 0) + 1
+    const newFriend = {
+      _id: newId,
+      avatar: '/static/images/avatar.jpg',
+      birthday: '未知',
+      name: friend.name || `用户${newId}`,
+      gender: 'unknown',
+      email: friend.email || '',
+      phone: friend.phone || '',
+      address: '未知',
+      explain: friend.explain || '我是新好友',
+      about: ''
+    }
+    state.data.friends.push(newFriend)
+    // 同时初始化该好友的聊天消息队列
+    state.messageList.push({
+      _id: newId,
+      list: []
+    })
+    state.messageListFB.push({
+      _id: newId,
+      list: []
+    })
+  },
+  // 添加图片到相册
+  addToAlbum(state, { imageData, time }) {
+    state.album.unshift({
+      _id: Date.now(),
+      imageData,
+      time: time || new Date().toLocaleString()
+    })
+  },
+  // 创建好友分组
+  addFriendGroup(state, { name }) {
+    state.friendGroups.push({
+      _id: Date.now(),
+      name,
+      members: []
+    })
+  },
+  // 删除好友分组
+  removeFriendGroup(state, { _id }) {
+    const index = state.friendGroups.findIndex(g => g._id === _id)
+    if (index > -1) {
+      state.friendGroups.splice(index, 1)
+    }
+  },
+  // 更新好友分组名称
+  updateFriendGroup(state, { _id, name }) {
+    const group = state.friendGroups.find(g => g._id === _id)
+    if (group) {
+      group.name = name
+    }
+  },
+  // 更新好友分组中的成员
+  updateFriendGroupMembers(state, { _id, members }) {
+    const group = state.friendGroups.find(g => g._id === _id)
+    if (group) {
+      group.members = members
+    }
+  },
+  // 创建群聊
+  createGroupChat(state, { name, members }) {
+    const newId = Math.max(...state.groupChats.map(g => g._id), 0) + 1
+    state.groupChats.push({
+      _id: newId,
+      name,
+      members,
+      avatar: '/static/images/avatar.jpg',
+      createdAt: new Date().toLocaleString()
+    })
+  },
+  // 添加群聊成员
+  addGroupChatMember(state, { groupId, memberId }) {
+    const group = state.groupChats.find(g => g._id === groupId)
+    if (group && !group.members.includes(memberId)) {
+      group.members.push(memberId)
+    }
+  },
+  // 删除群聊
+  removeGroupChat(state, { _id }) {
+    const index = state.groupChats.findIndex(g => g._id === _id)
+    if (index > -1) {
+      state.groupChats.splice(index, 1)
+    }
+  },
+  // 显示相册
+  showAlbum(state, val) {
+    state.albumDialog = val !== undefined ? val : !state.albumDialog
+  },
+  // 显示收藏
+  showFavorites(state, val) {
+    state.favoritesDialog = val !== undefined ? val : !state.favoritesDialog
   }
 }
 
