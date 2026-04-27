@@ -112,6 +112,66 @@ const loadGroupChats = () => {
   return []
 }
 
+// 从本地存储加载空间动态
+const loadMoments = () => {
+  try {
+    const savedMoments = localStorage.getItem('moments')
+    if (savedMoments) {
+      return JSON.parse(savedMoments)
+    }
+  } catch (e) {
+    console.error('Failed to load moments from localStorage', e)
+  }
+  return [
+    {
+      _id: 1,
+      userId: 1,
+      userName: 'Pate Tran',
+      userAvatar: '/static/images/avatar1.jpg',
+      content: '今天天气真好！出来晒晒太阳吧 ☀️',
+      images: [],
+      createTime: '2026-04-26 10:30',
+      likes: [0, 2],
+      comments: [
+        {
+          _id: 1,
+          userId: 2,
+          userName: 'Cardenas Burnett',
+          content: '确实不错！',
+          createTime: '2026-04-26 11:00'
+        }
+      ]
+    },
+    {
+      _id: 2,
+      userId: 2,
+      userName: 'Cardenas Burnett',
+      userAvatar: '/static/images/avatar2.jpg',
+      content: '分享一张美丽的风景照 🌄',
+      images: [],
+      createTime: '2026-04-25 15:20',
+      likes: [1],
+      comments: []
+    }
+  ]
+}
+
+// 从本地存储加载用户设置
+const loadUserSettings = () => {
+  try {
+    const savedSettings = localStorage.getItem('userSettings')
+    if (savedSettings) {
+      return JSON.parse(savedSettings)
+    }
+  } catch (e) {
+    console.error('Failed to load user settings from localStorage', e)
+  }
+  return {
+    backgroundImage: '',
+    motto: '生活不止眼前的苟且，还有诗和远方'
+  }
+}
+
 // 重新初始化state，添加收藏列表、相册和好友分组
 state = {
   // 对话框
@@ -127,6 +187,14 @@ state = {
   albumDialog: false,
   // 收藏弹窗
   favoritesDialog: false,
+  // 空间动态弹窗
+  momentDialog: false,
+  // 发布空间动态弹窗
+  publishMomentDialog: false,
+  // 转发空间动态弹窗
+  shareMomentDialog: false,
+  // 个人空间设置弹窗
+  spaceSettingsDialog: false,
   // 搜索框
   search: false,
   // 导航栏标题
@@ -137,6 +205,8 @@ state = {
   isAjax: false,
   // 当前被选中或者在聊天中的friend的_id
   activeId: 0,
+  // 当前被查看的空间动态
+  activeMoment: null,
   // 聊天队列，这里为每个朋友添加了一个聊天队列，偷懒写法，如果有需要可以改成动态添加
   // _id是作为聊天队列的标记，list是聊天内容，list里的数据格式{_id:xx, message:xxx},组件内会根据_id来将对话插入
   // 到左边，还是右边，判断message是自己还是ai发出的
@@ -150,7 +220,11 @@ state = {
   // 好友分组列表
   friendGroups: loadFriendGroups(),
   // 群聊列表
-  groupChats: loadGroupChats()
+  groupChats: loadGroupChats(),
+  // 空间动态列表
+  moments: loadMoments(),
+  // 用户设置（背景图片、座右铭）
+  userSettings: loadUserSettings()
 }
 
 // 导出一个新生成的Store对象
@@ -203,6 +277,20 @@ store.subscribe((mutation, state) => {
       localStorage.setItem('friends', JSON.stringify(state.data.friends))
     } catch (e) {
       console.error('Failed to save friends to localStorage', e)
+    }
+  }
+  if (mutation.type === 'addMoment' || mutation.type === 'deleteMoment' || mutation.type === 'toggleLike' || mutation.type === 'addComment' || mutation.type === 'deleteComment') {
+    try {
+      localStorage.setItem('moments', JSON.stringify(state.moments))
+    } catch (e) {
+      console.error('Failed to save moments to localStorage', e)
+    }
+  }
+  if (mutation.type === 'updateUserSettings') {
+    try {
+      localStorage.setItem('userSettings', JSON.stringify(state.userSettings))
+    } catch (e) {
+      console.error('Failed to save user settings to localStorage', e)
     }
   }
 })
