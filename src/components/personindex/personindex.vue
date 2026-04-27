@@ -3,7 +3,7 @@
     <div class="top"
          :style="{backgroundImage: `url(${userData.avatar})`}">
   
-      <mu-appbar title="name"
+      <mu-appbar title="个人信息"
                  :zDepth="0">
         <mu-icon-button icon="arrow_back"
                         slot="left"
@@ -17,22 +17,42 @@
       <div class="c">
         <mu-avatar :src="userData.avatar"
                    :size="96" />
-        <span class="name">{{userData.name}}</span>
+        <div class="name-container">
+          <span v-if="!showRemarkInput && activeId !== 0" class="name">{{userData.name}}</span>
+          <div v-else-if="activeId !== 0" class="remark-input-container">
+            <mu-text-field v-model="remark" hintText="输入备注名称" />
+            <mu-button color="primary" @click="saveRemark">保存</mu-button>
+            <mu-button @click="cancelRemark">取消</mu-button>
+          </div>
+          <span v-else-if="!showSelfEdit" class="name">{{userData.name}}</span>
+          <div v-else class="self-edit-container">
+            <mu-text-field v-model="selfName" hintText="输入用户名" />
+            <mu-button color="primary" @click="saveSelfInfo">保存</mu-button>
+            <mu-button @click="cancelSelfEdit">取消</mu-button>
+          </div>
+          <mu-icon-button v-if="activeId !== 0" icon="edit" class="edit-icon" @click="editRemark" />
+          <mu-icon-button v-else icon="edit" class="edit-icon" @click="editSelfInfo" />
+          <mu-icon-button v-if="activeId !== 0" :icon="isFavorite ? 'star' : 'star_border'" class="favorite-icon" @click="toggleFavoriteStatus" :color="isFavorite ? '#FFD700' : '#fff'" />
+          <div v-if="showAvatarUpload" class="avatar-upload-container">
+            <input type="file" ref="avatarInput" accept="image/*" style="display: none" @change="handleAvatarUpload">
+            <mu-button @click="selectAvatar">选择头像</mu-button>
+          </div>
+        </div>
       </div>
       <mu-tabs :value="activeTab"
                @change="handleTabChange">
         <mu-tab value="tab1"
-                title="TAB ONE" />
+                title="基本信息" />
         <mu-tab value="tab2"
-                title="TAB TWO" />
+                title="详细资料" />
         <mu-tab value="tab3"
-                title="TAB ACTIVE" />
+                title="更多" />
       </mu-tabs>
     </div>
     <div class="content">
       <div class="item">
         <div v-if="activeTab === 'tab1'">
-          <mu-list-item title="Phone"
+          <mu-list-item title="电话"
                         :describeText="userData.phone"
                         disabled>
             <mu-icon value="voicemail"
@@ -44,7 +64,7 @@
   
       <div class="item">
         <div v-if="activeTab === 'tab1'">
-          <mu-list-item title="Region"
+          <mu-list-item title="地区"
                         :describeText="userData.address"
                         disabled>
             <mu-icon value="location_on"
@@ -56,7 +76,7 @@
   
       <div class="item">
         <div v-if="activeTab === 'tab1'">
-          <mu-list-item title="Birthday"
+          <mu-list-item title="生日"
                         :describeText="userData.birthday"
                         disabled>
             <mu-icon value="cake"
@@ -92,12 +112,17 @@ export default {
   name: 'personindex',
   data() {
     return {
-      activeTab: 'tab1'
+      activeTab: 'tab1',
+      showRemarkInput: false,
+      remark: '',
+      showSelfEdit: false,
+      selfName: '',
+      showAvatarUpload: false
     }
   },
   computed: {
     ...mapState(['activeId', 'data']),
-    ...mapGetters(['friend']),
+    ...mapGetters(['friend', 'isFavorite']),
     userData() {
       // 判断是否有当前活跃的friend，没有的话就获取自己的数据，展示个人页面，有的话就展示当前活跃朋友的页面
       if (this.activeId === 0) {
@@ -105,10 +130,13 @@ export default {
       } else {
         return this.friend
       }
+    },
+    isFavorite() {
+      return this.activeId !== 0 && this.isFavorite(this.activeId)
     }
   },
   methods: {
-    ...mapMutations(['getActiveId', 'showPersonindex', 'showDialog']),
+    ...mapMutations(['getActiveId', 'showPersonindex', 'showDialog', 'toggleFavorite']),
     handleTabChange(val) {
       this.activeTab = val
     },
@@ -121,6 +149,74 @@ export default {
       if (this.activeId !== 0) {
         this.showDialog()
         this.showPersonindex()
+      }
+    },
+    // 切换收藏状态
+    toggleFavoriteStatus() {
+      if (this.activeId !== 0) {
+        this.toggleFavorite({ _id: this.activeId })
+      }
+    },
+    // 编辑备注
+    editRemark() {
+      this.remark = this.userData.name
+      this.showRemarkInput = true
+    },
+    // 保存备注
+    saveRemark() {
+      if (this.remark) {
+        // 调用mutation来更新好友的备注
+        this.$store.commit('updateFriendRemark', {
+          _id: this.activeId,
+          remark: this.remark
+        })
+        this.showRemarkInput = false
+      }
+    },
+    // 取消编辑备注
+    cancelRemark() {
+      this.showRemarkInput = false
+    },
+    // 编辑个人信息
+    editSelfInfo() {
+      this.selfName = this.userData.name
+      this.showSelfEdit = true
+      this.showAvatarUpload = true
+    },
+    // 保存个人信息
+    saveSelfInfo() {
+      if (this.selfName) {
+        // 调用mutation来更新个人信息
+        this.$store.commit('updateSelfInfo', {
+          name: this.selfName
+        })
+        this.showSelfEdit = false
+        this.showAvatarUpload = false
+      }
+    },
+    // 取消编辑个人信息
+    cancelSelfEdit() {
+      this.showSelfEdit = false
+      this.showAvatarUpload = false
+    },
+    // 选择头像
+    selectAvatar() {
+      this.$refs.avatarInput.click()
+    },
+    // 处理头像上传
+    handleAvatarUpload(e) {
+      const file = e.target.files[0]
+      if (file) {
+        // 读取图片文件并转换为base64
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          const avatarData = e.target.result
+          // 调用mutation来更新头像
+          this.$store.commit('updateSelfInfo', {
+            avatar: avatarData
+          })
+        }
+        reader.readAsDataURL(file)
       }
     }
   }
@@ -148,11 +244,53 @@ export default {
       z-index: 1
       width: 100%
       text-align: center
-      .name
-        display: block
-        margin-top: 4px
-        font-size: 1.6em
-        color: #fff
+      .name-container
+        position: relative
+        display: inline-block
+        .name
+          display: block
+          margin-top: 4px
+          font-size: 1.6em
+          color: #fff
+        .edit-icon
+          position: absolute
+          top: 50%
+          right: -30px
+          transform: translateY(-50%)
+          color: #fff
+        .favorite-icon
+          position: absolute
+          top: 50%
+          right: -60px
+          transform: translateY(-50%)
+        .remark-input-container
+          margin-top: 10px
+          display: flex
+          flex-direction: column
+          align-items: center
+          gap: 10px
+          .mu-text-field
+            width: 200px
+            background: rgba(255,255,255,0.9)
+          .mu-button
+            margin: 0 5px
+        .self-edit-container
+          margin-top: 10px
+          display: flex
+          flex-direction: column
+          align-items: center
+          gap: 10px
+          .mu-text-field
+            width: 200px
+            background: rgba(255,255,255,0.9)
+          .mu-button
+            margin: 0 5px
+        .avatar-upload-container
+          margin-top: 10px
+          text-align: center
+          .mu-button
+            background: rgba(255,255,255,0.9)
+            color: #2e2c6b
     &:after
       position: absolute
       top: 0

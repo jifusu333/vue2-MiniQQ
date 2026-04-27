@@ -4,19 +4,19 @@
                  class="bottom-tab">
   
     <mu-bottom-nav-item value="message"
-                        title="Message"
+                        title="消息"
                         icon="chat_bubble_outline"
                         :iconClass="[ isActive[0]&&'color-b' ]"
                         :titleClass="[ isActive[0]&&'color-b' ]" />
-  
+
     <mu-bottom-nav-item value="friends"
-                        title="Friends"
+                        title="好友"
                         icon="people"
                         :iconClass="[ isActive[1]&&'color-b' ]"
                         :titleClass="[ isActive[1]&&'color-b' ]" />
-  
+
     <mu-bottom-nav-item value="discover"
-                        title="Discover"
+                        title="发现"
                         icon="explore"
                         :iconClass="[ isActive[2]&&'color-b' ]"
                         :titleClass="[ isActive[2]&&'color-b' ]" />
