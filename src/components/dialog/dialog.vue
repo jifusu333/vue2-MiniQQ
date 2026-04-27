@@ -8,14 +8,28 @@
       <div class="right-top" slot="right">
         <mu-icon-button icon="videocam" />
         <mu-icon-button icon="call" />
+        <mu-icon-button icon="search" @click="toggleSearch" />
         <mu-icon-button icon="person" @click="showPersonindex_x" />
       </div>
     </mu-appbar>
+    
+    <!--搜索框-->
+    <div v-if="showSearch" class="search-container">
+      <mu-text-field
+        hintText="搜索聊天记录"
+        v-model="searchKeyword"
+        @keyup.enter.native="searchMessages"
+        @input="searchMessages"
+        fullWidth
+        style="margin: 10px"
+      />
+    </div>
   
     <!--对话内容-->
     <div>
       <div class="patch-1"></div>
       <my-dialogue :userData="userData"
+                   :searchKeyword="searchKeyword"
                    class="dialogue"
                    @scrollC="scrollC"></my-dialogue>
       <div class="patch-2"></div>
@@ -75,6 +89,8 @@ export default {
       value: '',
       timer: {},
       showEmoji: false,
+      showSearch: false,
+      searchKeyword: '',
       emojis: [
         '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣',
         '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰',
@@ -169,6 +185,17 @@ export default {
     // 选择表情
     selectEmoji(emoji) {
       this.value += emoji
+    },
+    // 切换搜索框
+    toggleSearch() {
+      this.showSearch = !this.showSearch
+      if (!this.showSearch) {
+        this.searchKeyword = ''
+      }
+    },
+    // 搜索聊天记录
+    searchMessages() {
+      // 搜索逻辑由子组件处理
     }
   }
 }

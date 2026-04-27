@@ -32,6 +32,7 @@
           </div>
           <mu-icon-button v-if="activeId !== 0" icon="edit" class="edit-icon" @click="editRemark" />
           <mu-icon-button v-else icon="edit" class="edit-icon" @click="editSelfInfo" />
+          <mu-icon-button v-if="activeId !== 0" :icon="isFavorite ? 'star' : 'star_border'" class="favorite-icon" @click="toggleFavoriteStatus" :color="isFavorite ? '#FFD700' : '#fff'" />
           <div v-if="showAvatarUpload" class="avatar-upload-container">
             <input type="file" ref="avatarInput" accept="image/*" style="display: none" @change="handleAvatarUpload">
             <mu-button @click="selectAvatar">选择头像</mu-button>
@@ -121,7 +122,7 @@ export default {
   },
   computed: {
     ...mapState(['activeId', 'data']),
-    ...mapGetters(['friend']),
+    ...mapGetters(['friend', 'isFavorite']),
     userData() {
       // 判断是否有当前活跃的friend，没有的话就获取自己的数据，展示个人页面，有的话就展示当前活跃朋友的页面
       if (this.activeId === 0) {
@@ -129,10 +130,13 @@ export default {
       } else {
         return this.friend
       }
+    },
+    isFavorite() {
+      return this.activeId !== 0 && this.isFavorite(this.activeId)
     }
   },
   methods: {
-    ...mapMutations(['getActiveId', 'showPersonindex', 'showDialog']),
+    ...mapMutations(['getActiveId', 'showPersonindex', 'showDialog', 'toggleFavorite']),
     handleTabChange(val) {
       this.activeTab = val
     },
@@ -145,6 +149,12 @@ export default {
       if (this.activeId !== 0) {
         this.showDialog()
         this.showPersonindex()
+      }
+    },
+    // 切换收藏状态
+    toggleFavoriteStatus() {
+      if (this.activeId !== 0) {
+        this.toggleFavorite({ _id: this.activeId })
       }
     },
     // 编辑备注
@@ -248,6 +258,11 @@ export default {
           right: -30px
           transform: translateY(-50%)
           color: #fff
+        .favorite-icon
+          position: absolute
+          top: 50%
+          right: -60px
+          transform: translateY(-50%)
         .remark-input-container
           margin-top: 10px
           display: flex

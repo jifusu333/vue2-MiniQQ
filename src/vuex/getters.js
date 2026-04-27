@@ -12,8 +12,20 @@ const getters = {
       // 由_id筛选出对应的好友
       let friend = state.data.friends.filter(i => i._id === x._id)[0]
       x.friend = friend
+      // 添加是否收藏的标记
+      x.isFavorite = state.favorites.includes(x._id)
+    })
+    // 排序：收藏的好友置顶
+    list.sort((a, b) => {
+      if (a.isFavorite && !b.isFavorite) return -1
+      if (!a.isFavorite && b.isFavorite) return 1
+      return 0
     })
     return list
+  },
+  // 检查好友是否被收藏
+  isFavorite: (state) => (id) => {
+    return state.favorites.includes(id)
   }
 }
 

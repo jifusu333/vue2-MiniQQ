@@ -6,6 +6,31 @@ import actions from './actions'
 // 注册vuex
 Vue.use(Vuex)
 
+// 从本地存储加载聊天记录
+const loadMessageList = () => {
+  try {
+    const savedMessageList = localStorage.getItem('messageList')
+    if (savedMessageList) {
+      return JSON.parse(savedMessageList)
+    }
+  } catch (e) {
+    console.error('Failed to load message list from localStorage', e)
+  }
+  // 默认聊天队列
+  return [
+    {
+      _id: 1,
+      list: [{ _id: 1, message: '你可以和我聊天', time: '4:28', read: true }]
+    }, {
+      _id: 2,
+      list: [{ _id: 2, message: '我会讲笑话哦', time: '9:50', read: true }]
+    }, {
+      _id: 3,
+      list: [{ _id: 3, message: '请问你要来点兔子吗', time: '3:12', read: true }]
+    }
+  ]
+}
+
 // 初始化一些常用数据，根据vue的理念，使用到的数据都必须先进行初始化设置。
 let state = {
   // 对话框
@@ -30,37 +55,79 @@ let state = {
   // 聊天队列，这里为每个朋友添加了一个聊天队列，偷懒写法，如果有需要可以改成动态添加
   // _id是作为聊天队列的标记，list是聊天内容，list里的数据格式{_id:xx, message:xxx},组件内会根据_id来将对话插入
   // 到左边，还是右边，判断message是自己还是ai发出的
-  messageList: [
-    {
-      _id: 1,
-      list: [{ _id: 1, message: '你可以和我聊天', time: '4:28' }]
-    }, {
-      _id: 2,
-      list: [{ _id: 2, message: '我会讲笑话哦', time: '9:50' }]
-    }, {
-      _id: 3,
-      list: [{ _id: 3, message: '请问你要来点兔子吗', time: '3:12' }]
-    }
-  ],
+  messageList: loadMessageList(),
   // 消息队列副本，由于没有数据库，所以采用这样折中的方法
-  messageListFB: [
-    {
-      _id: 1,
-      list: [{ _id: 1, message: '你可以和我聊天', time: '4:28' }]
-    }, {
-      _id: 2,
-      list: [{ _id: 2, message: '我会讲笑话哦', time: '9:50' }]
-    }, {
-      _id: 3,
-      list: [{ _id: 3, message: '请问你要来点兔子吗', time: '3:12' }]
+  messageListFB: loadMessageList()
+}
+
+// 从本地存储加载收藏列表
+const loadFavorites = () => {
+  try {
+    const savedFavorites = localStorage.getItem('favorites')
+    if (savedFavorites) {
+      return JSON.parse(savedFavorites)
     }
-  ]
+  } catch (e) {
+    console.error('Failed to load favorites from localStorage', e)
+  }
+  return []
+}
+
+// 重新初始化state，添加收藏列表
+state = {
+  // 对话框
+  dialog: false,
+  // 侧边栏
+  sidebar: {
+    open: false,
+    docked: true
+  },
+  // 用户主页
+  personindex: false,
+  // 搜索框
+  search: false,
+  // 导航栏标题
+  headerTitle: '消息',
+  // 初始化基础数据
+  data: { self: {}, friends: [] },
+  // ajax请求数据是否结束
+  isAjax: false,
+  // 当前被选中或者在聊天中的friend的_id
+  activeId: 0,
+  // 聊天队列，这里为每个朋友添加了一个聊天队列，偷懒写法，如果有需要可以改成动态添加
+  // _id是作为聊天队列的标记，list是聊天内容，list里的数据格式{_id:xx, message:xxx},组件内会根据_id来将对话插入
+  // 到左边，还是右边，判断message是自己还是ai发出的
+  messageList: loadMessageList(),
+  // 消息队列副本，由于没有数据库，所以采用这样折中的方法
+  messageListFB: loadMessageList(),
+  // 收藏的好友列表
+  favorites: loadFavorites()
 }
 
 // 导出一个新生成的Store对象
-export default new Vuex.Store({
+const store = new Vuex.Store({
   state,
   mutations,
   actions,
   getters
 })
+
+// 监听state变化，保存聊天记录和收藏列表到本地存储
+store.subscribe((mutation, state) => {
+  if (mutation.type === 'changeList' || mutation.type === 'removeMessage') {
+    try {
+      localStorage.setItem('messageList', JSON.stringify(state.messageList))
+    } catch (e) {
+      console.error('Failed to save message list to localStorage', e)
+    }
+  }
+  if (mutation.type === 'toggleFavorite') {
+    try {
+      localStorage.setItem('favorites', JSON.stringify(state.favorites))
+    } catch (e) {
+      console.error('Failed to save favorites to localStorage', e)
+    }
+  }
+})
+
+export default store

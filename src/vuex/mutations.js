@@ -55,18 +55,18 @@ const mutations = {
     let time = `${now.getHours()}:${now.getMinutes()}`
     // 判断信息是自己的还是ai的，然后插入聊天队列中
     if (obj.self) {
-      // 信息是自己发送的
+      // 信息是自己发送的，默认未读状态
       state.messageList.forEach((item, index, arr) => {
         if (item._id === obj._id) {
           obj._id = 0
-          item.list.push({ ...obj, time })
+          item.list.push({ ...obj, time, read: false })
         }
       })
     } else {
       // 信息是ai发送的
       state.messageList.forEach((item, index, arr) => {
         if (item._id === obj._id) {
-          item.list.push({ ...obj, time })
+          item.list.push({ ...obj, time, read: true })
         }
       })
     }
@@ -95,6 +95,29 @@ const mutations = {
     }
     if (avatar) {
       state.data.self.avatar = avatar
+    }
+  },
+  // 标记消息为已读
+  markAsRead(state, { _id }) {
+    state.messageList.forEach((item) => {
+      if (item._id === _id) {
+        item.list.forEach((msg) => {
+          if (msg._id === 0 && !msg.read) {
+            msg.read = true
+          }
+        })
+      }
+    })
+  },
+  // 切换好友收藏状态
+  toggleFavorite(state, { _id }) {
+    const index = state.favorites.indexOf(_id)
+    if (index > -1) {
+      // 取消收藏
+      state.favorites.splice(index, 1)
+    } else {
+      // 添加收藏
+      state.favorites.push(_id)
     }
   }
 }
