@@ -416,6 +416,4 @@ export default {
         align-items: center
         gap: 10px
         padding: 5px 0
-
-</style> 
- 
+</style>
